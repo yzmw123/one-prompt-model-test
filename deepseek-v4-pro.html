@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍸 调酒小游戏</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(135deg, #0f0c29 0%, #1a1a3e 40%, #24243e 100%);
+  min-height: 100vh;
+  color: #e0e0e0;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(233, 69, 96, 0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 50%, rgba(226, 176, 74, 0.06) 0%, transparent 60%),
+              radial-gradient(ellipse at 50% 0%, rgba(100, 149, 237, 0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.game-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+}
+
+/* Header */
+header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #e2b04a, #f0c75e, #e2b04a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  letter-spacing: 2px;
+}
+header p {
+  color: #8888aa;
+  font-size: 0.95rem;
+}
+
+/* Cocktail Selector */
+.cocktail-selector {
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.cocktail-selector input {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 10px 18px;
+  border-radius: 25px;
+  color: #fff;
+  font-size: 0.95rem;
+  width: 240px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+.cocktail-selector input:focus {
+  border-color: #e2b04a;
+}
+.cocktail-selector input::placeholder {
+  color: #666;
+}
+.cocktail-chip {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.05);
+  color: #ccc;
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: all 0.25s;
+  white-space: nowrap;
+}
+.cocktail-chip:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.35);
+  color: #fff;
+}
+.cocktail-chip.selected {
+  background: linear-gradient(135deg, #e2b04a, #c8922a);
+  border-color: transparent;
+  color: #1a1a2e;
+  font-weight: 700;
+}
+
+/* Game Area */
+.game-area {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* Panels */
+.panel {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+  backdrop-filter: blur(10px);
+}
+.panel h3 {
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+  color: #ccc;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Recipe */
+.recipe-list { list-style: none; }
+.recipe-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.9rem;
+}
+.recipe-list li:last-child { border-bottom: none; }
+.recipe-ingredient-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+.recipe-garnish { color: #a0d2a0; font-size: 0.85rem; }
+
+/* Ingredient Buttons */
+.ingredient-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ingredient-btn {
+  padding: 8px 14px;
+  border-radius: 22px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.05);
+  color: #ccc;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ingredient-btn:hover {
+  background: rgba(255,255,255,0.12);
+  transform: translateY(-1px);
+}
+.ingredient-btn.active {
+  border-color: #e2b04a;
+  background: rgba(226, 176, 74, 0.15);
+  color: #e2b04a;
+  box-shadow: 0 0 12px rgba(226, 176, 74, 0.2);
+}
+.ingredient-btn .dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.garnish-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.garnish-btn {
+  padding: 8px 16px;
+  border-radius: 22px;
+  border: 1px dashed rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.03);
+  color: #bbb;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.25s;
+}
+.garnish-btn:hover {
+  background: rgba(160, 210, 160, 0.12);
+  border-color: rgba(160, 210, 160, 0.4);
+}
+.garnish-btn:active {
+  transform: scale(0.95);
+}
+
+/* Pour Controls */
+.pour-section { text-align: center; }
+.selected-liquid-label {
+  font-size: 0.9rem;
+  color: #888;
+  margin-bottom: 10px;
+  min-height: 20px;
+}
+.selected-liquid-label strong { color: #e2b04a; }
+
+.force-bar-container {
+  margin: 0 auto 14px;
+  max-width: 360px;
+}
+.force-track {
+  height: 22px;
+  background: linear-gradient(to right, #3498db, #2ecc71, #f1c40f, #e74c3c);
+  border-radius: 11px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+}
+.force-fill {
+  position: absolute; top: 0; left: 0; height: 100%;
+  background: rgba(255,255,255,0.15);
+  border-radius: 11px 0 0 11px;
+  transition: width 0.08s linear;
+}
+.force-marker {
+  position: absolute; top: -6px;
+  width: 6px; height: 34px;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: 0 0 14px rgba(255,255,255,0.7), 0 0 4px rgba(255,255,255,0.5);
+  transform: translateX(-50%);
+  z-index: 2;
+  transition: left 0.08s linear;
+}
+.force-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: #777;
+  margin-top: 4px;
+  padding: 0 2px;
+}
+.force-value-display {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 8px 0 4px;
+}
+.force-value-display span { font-size: 0.8rem; color: #888; }
+
+.pour-btn {
+  padding: 12px 40px;
+  border-radius: 28px;
+  border: none;
+  background: linear-gradient(135deg, #e2b04a, #c8922a);
+  color: #1a1a2e;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s;
+  letter-spacing: 1px;
+}
+.pour-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(226, 176, 74, 0.35);
+}
+.pour-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.pour-btn:disabled {
+  background: rgba(255,255,255,0.1);
+  color: #555;
+  cursor: not-allowed;
+}
+
+/* Glass Area */
+.glass-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 20px 0 10px;
+  min-height: 360px;
+}
+
+/* Table surface */
+.glass-table {
+  width: 200px;
+  height: 14px;
+  background: linear-gradient(to bottom, #5a3d2b, #3e2216);
+  border-radius: 50%;
+  margin-top: -6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+/* Glass */
+.glass {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+.glass-body {
+  width: 110px;
+  height: 190px;
+  background: linear-gradient(135deg,
+    rgba(255,255,255,0.1) 0%,
+    rgba(255,255,255,0.03) 40%,
+    rgba(255,255,255,0.06) 100%);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-top: 3px solid rgba(255,255,255,0.35);
+  border-radius: 6px 6px 22px 22px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 30px rgba(255,255,255,0.04),
+              0 6px 24px rgba(0,0,0,0.35);
+}
+/* Glass shine */
+.glass-body::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 8px;
+  width: 12px; height: 100%;
+  background: linear-gradient(to right,
+    rgba(255,255,255,0.15) 0%,
+    rgba(255,255,255,0.02) 100%);
+  border-radius: 0 0 0 18px;
+  z-index: 5;
+  pointer-events: none;
+}
+/* Ice cubes */
+.ice-cubes {
+  position: absolute;
+  bottom: 6px;
+  left: 10px;
+  right: 10px;
+  height: 40px;
+  z-index: 1;
+}
+.ice {
+  position: absolute;
+  background: rgba(220,235,250,0.25);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 5px;
+}
+.ice:nth-child(1) { width: 28px; height: 28px; bottom: 0; left: 12px; transform: rotate(5deg); }
+.ice:nth-child(2) { width: 32px; height: 27px; bottom: 4px; left: 38px; transform: rotate(-8deg); }
+.ice:nth-child(3) { width: 26px; height: 30px; bottom: 1px; right: 14px; transform: rotate(12deg); }
+
+/* Liquid container */
+.liquid-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+}
+.liquid-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transition: height 0.5s ease-out;
+  opacity: 0.85;
+}
+.liquid-surface {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 2px;
+  z-index: 3;
+}
+
+/* Garnish on glass */
+.glass-garnishes {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  font-size: 1.4rem;
+  z-index: 10;
+}
+
+/* Pour stream */
+.pour-stream-container {
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  pointer-events: none;
+}
+.pour-stream {
+  width: 6px;
+  border-radius: 0 0 3px 3px;
+  margin: 0 auto;
+  animation: streamAnim 0.65s ease-out forwards;
+  transform-origin: top center;
+}
+@keyframes streamAnim {
+  0%   { height: 0; opacity: 0; }
+  25%  { height: 44px; opacity: 1; }
+  75%  { height: 44px; opacity: 0.9; }
+  100% { height: 0; opacity: 0; }
+}
+/* Splash dots */
+.splash {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  animation: splashAnim 0.5s ease-out forwards;
+  z-index: 25;
+  pointer-events: none;
+}
+@keyframes splashAnim {
+  0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--sx), var(--sy)) scale(0); opacity: 0; }
+}
+
+/* Mix List */
+.mix-list {
+  list-style: none;
+  margin-bottom: 14px;
+  min-height: 60px;
+}
+.mix-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  margin: 3px 4px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 14px;
+  font-size: 0.82rem;
+}
+.mix-list .dot { width: 8px; height: 8px; border-radius: 50%; }
+.mix-list .remove-btn {
+  margin-left: 2px;
+  cursor: pointer;
+  color: #e94560;
+  font-weight: bold;
+  font-size: 0.9rem;
+  line-height: 1;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.mix-list .remove-btn:hover { opacity: 1; }
+.mix-garnish-item { color: #a0d2a0; }
+
+.finish-btn, .reset-btn {
+  padding: 10px 28px;
+  border-radius: 24px;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s;
+  letter-spacing: 1px;
+}
+.finish-btn {
+  background: linear-gradient(135deg, #2cb67d, #1a8a5a);
+  color: #fff;
+}
+.finish-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(44, 182, 125, 0.35);
+}
+.finish-btn:disabled {
+  background: rgba(255,255,255,0.08);
+  color: #555;
+  cursor: not-allowed;
+}
+.reset-btn {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #aaa;
+  margin-left: 8px;
+}
+.reset-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+/* Score Section */
+.score-section {
+  margin-top: 24px;
+  padding: 24px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 16px;
+  animation: slideUp 0.5s ease-out;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.score-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.score-circle {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+.score-circle.perfect { background: linear-gradient(135deg, #2cb67d, #1a8a5a); }
+.score-circle.great { background: linear-gradient(135deg, #4a9eff, #2d6ed4); }
+.score-circle.good { background: linear-gradient(135deg, #f0c75e, #d4a017); }
+.score-circle.ok { background: linear-gradient(135deg, #f08a5d, #d4642a); }
+.score-circle.bad { background: linear-gradient(135deg, #e94560, #b83045); }
+.score-text h2 { font-size: 1.3rem; margin-bottom: 4px; }
+.score-text p { color: #999; font-size: 0.9rem; }
+
+.score-details { list-style: none; }
+.score-details li {
+  padding: 7px 12px;
+  margin: 4px 0;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  background: rgba(255,255,255,0.03);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.score-details .good { color: #2cb67d; }
+.score-details .bad { color: #e94560; }
+.score-details .warn { color: #f0c75e; }
+
+.new-game-btn {
+  margin-top: 16px;
+  padding: 10px 28px;
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,0.3);
+  background: transparent;
+  color: #ccc;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.new-game-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+
+/* Empty state */
+.empty-hint {
+  text-align: center;
+  color: #555;
+  font-size: 0.85rem;
+  padding: 20px 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .game-area { grid-template-columns: 1fr; }
+  header h1 { font-size: 1.6rem; }
+  .glass-body { width: 90px; height: 150px; }
+  .cocktail-selector input { width: 180px; }
+  .ingredient-btn { font-size: 0.78rem; padding: 6px 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <header>
+    <h1>🍸 调酒小游戏</h1>
+    <p>选择鸡尾酒配方，按比例调配出完美的一杯</p>
+  </header>
+
+  <!-- Cocktail Selector -->
+  <div class="cocktail-selector" id="cocktailSelector">
+    <input type="text" id="searchInput" placeholder="🔍 搜索鸡尾酒...">
+  </div>
+
+  <div class="game-area">
+    <!-- Left Column -->
+    <div class="left-column">
+      <!-- Recipe -->
+      <div class="panel" id="recipePanel">
+        <h3>📋 标准配方</h3>
+        <div id="recipeContent" class="empty-hint">请先选择一款鸡尾酒</div>
+      </div>
+
+      <!-- Pour Controls -->
+      <div class="panel pour-section" id="pourPanel">
+        <h3>🫗 控制倒入量</h3>
+        <div class="selected-liquid-label" id="selectedLiquidLabel">
+          请先选择一种液体材料
+        </div>
+        <div class="force-bar-container">
+          <div class="force-track">
+            <div class="force-fill" id="forceFill"></div>
+            <div class="force-marker" id="forceMarker"></div>
+          </div>
+          <div class="force-label-row">
+            <span>5ml</span><span>50ml</span><span>100ml</span>
+          </div>
+          <div class="force-value-display" id="forceValueDisplay">-- <span>ml</span></div>
+        </div>
+        <button class="pour-btn" id="pourBtn" disabled>倒入</button>
+      </div>
+
+      <!-- Liquid Ingredients -->
+      <div class="panel">
+        <h3>🧴 液体材料</h3>
+        <div class="ingredient-grid" id="liquidButtons"></div>
+      </div>
+
+      <!-- Garnishes -->
+      <div class="panel">
+        <h3>🎀 装饰物</h3>
+        <div class="garnish-grid" id="garnishButtons"></div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="right-column">
+      <!-- Glass Area -->
+      <div class="glass-area" id="glassArea">
+        <div class="pour-stream-container" id="pourStreamContainer"></div>
+        <div class="glass" id="glass">
+          <div class="glass-garnishes" id="glassGarnishes"></div>
+          <div class="glass-body" id="glassBody">
+            <div class="ice-cubes">
+              <div class="ice"></div>
+              <div class="ice"></div>
+              <div class="ice"></div>
+            </div>
+            <div class="liquid-container" id="liquidContainer">
+              <div class="liquid-surface" id="liquidSurface" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+        <div class="glass-table"></div>
+
+        <!-- Current Mix -->
+        <div class="panel" style="width:100%; margin-top:14px;">
+          <h3>🍹 当前已加入</h3>
+          <ul class="mix-list" id="mixList">
+            <li class="empty-hint" style="display:block">还没有加入任何材料</li>
+          </ul>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="finish-btn" id="finishBtn" disabled>✅ 完成调酒</button>
+            <button class="reset-btn" id="resetBtn">🔄 清空</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Score Section -->
+  <section class="score-section" id="scoreSection" style="display:none"></section>
+</div>
+
+<script>
+// ============ DATA ============
+
+const RECIPES = {
+  'Mojito': {
+    name: 'Mojito 莫吉托',
+    description: '清爽薄荷味，古巴经典',
+    liquids: [
+      { id: 'rum', amount: 50 },
+      { id: 'lime_juice', amount: 25 },
+      { id: 'sugar_syrup', amount: 15 },
+      { id: 'soda_water', amount: 30 }
+    ],
+    garnishes: ['mint', 'small_lime']
+  },
+  'Margarita': {
+    name: 'Margarita 玛格丽特',
+    description: '酸甜平衡，墨西哥风情',
+    liquids: [
+      { id: 'tequila', amount: 50 },
+      { id: 'triple_sec', amount: 25 },
+      { id: 'lime_juice', amount: 20 }
+    ],
+    garnishes: ['lemon_slice']
+  },
+  'Old Fashioned': {
+    name: 'Old Fashioned 古典',
+    description: '威士忌爱好者的经典之选',
+    liquids: [
+      { id: 'whiskey', amount: 60 },
+      { id: 'sugar_syrup', amount: 10 }
+    ],
+    garnishes: ['orange_peel']
+  },
+  'Gin Tonic': {
+    name: 'Gin Tonic 金汤力',
+    description: '简单清爽，永恒经典',
+    liquids: [
+      { id: 'gin', amount: 50 },
+      { id: 'soda_water', amount: 100 }
+    ],
+    garnishes: ['lemon_slice']
+  },
+  'Whiskey Sour': {
+    name: 'Whiskey Sour 威士忌酸',
+    description: '酸甜浓郁，层次丰富',
+    liquids: [
+      { id: 'whiskey', amount: 50 },
+      { id: 'lemon_juice', amount: 25 },
+      { id: 'sugar_syrup', amount: 15 }
+    ],
+    garnishes: ['orange_peel']
+  },
+  'Cosmopolitan': {
+    name: 'Cosmopolitan 大都会',
+    description: '果香四溢，粉色诱惑',
+    liquids: [
+      { id: 'vodka', amount: 40 },
+      { id: 'triple_sec', amount: 15 },
+      { id: 'lime_juice', amount: 15 },
+      { id: 'sugar_syrup', amount: 10 }
+    ],
+    garnishes: ['orange_peel']
+  }
+};
+
+const LIQUIDS = [
+  { id: 'vodka',      name: '伏特加',   color: '#d4e6f1', emoji: '🍾' },
+  { id: 'rum',        name: '朗姆酒',   color: '#c8963e', emoji: '🥃' },
+  { id: 'gin',        name: '金酒',     color: '#c5d5e0', emoji: '🍸' },
+  { id: 'whiskey',    name: '威士忌',   color: '#b5651d', emoji: '🥃' },
+  { id: 'tequila',    name: '龙舌兰',   color: '#e8c559', emoji: '🌵' },
+  { id: 'triple_sec', name: '橙皮酒',   color: '#f0a040', emoji: '🍊' },
+  { id: 'sugar_syrup',name: '糖浆',     color: '#e8d5a0', emoji: '🍯' },
+  { id: 'soda_water', name: '苏打水',   color: '#c8e0f0', emoji: '🫧' },
+  { id: 'lemon_juice',name: '柠檬汁',   color: '#f5e56c', emoji: '🍋' },
+  { id: 'lime_juice', name: '青柠汁',   color: '#c8e087', emoji: '🍋‍🟩' }
+];
+
+const GARNISHES = [
+  { id: 'lemon_slice', name: '柠檬片', emoji: '🍋' },
+  { id: 'cinnamon',    name: '肉桂',   emoji: '🟤' },
+  { id: 'small_lime',  name: '小青柠', emoji: '🫒' },
+  { id: 'mint',        name: '薄荷叶', emoji: '🌿' },
+  { id: 'orange_peel', name: '橙皮',   emoji: '🍊' }
+];
+
+// ============ STATE ============
+
+let selectedCocktail = null;
+let selectedLiquid = null;
+let playerMix = { liquids: [], garnishes: [] }; // { liquids: [{id,amount,color,order}], garnishes: [id] }
+let forceValue = 50;
+let forceAnimId = null;
+let forceBarActive = false;
+let isPouring = false;
+let pourOrderCounter = 0;
+
+// ============ DOM REFS ============
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+
+const els = {
+  searchInput: $('#searchInput'),
+  cocktailSelector: $('#cocktailSelector'),
+  recipeContent: $('#recipeContent'),
+  selectedLiquidLabel: $('#selectedLiquidLabel'),
+  forceFill: $('#forceFill'),
+  forceMarker: $('#forceMarker'),
+  forceValueDisplay: $('#forceValueDisplay'),
+  pourBtn: $('#pourBtn'),
+  liquidButtons: $('#liquidButtons'),
+  garnishButtons: $('#garnishButtons'),
+  liquidContainer: $('#liquidContainer'),
+  liquidSurface: $('#liquidSurface'),
+  glassGarnishes: $('#glassGarnishes'),
+  pourStreamContainer: $('#pourStreamContainer'),
+  mixList: $('#mixList'),
+  finishBtn: $('#finishBtn'),
+  resetBtn: $('#resetBtn'),
+  scoreSection: $('#scoreSection')
+};
+
+// ============ INIT ============
+
+function init() {
+  renderCocktailChips();
+  renderLiquidButtons();
+  renderGarnishButtons();
+  bindEvents();
+  updateForceBarDisplay();
+}
+
+// ============ RENDER COCKTAIL CHIPS ============
+
+function renderCocktailChips(filter = '') {
+  // Remove old chips (keep search input)
+  const chips = els.cocktailSelector.querySelectorAll('.cocktail-chip');
+  chips.forEach(c => c.remove());
+
+  const names = Object.keys(RECIPES);
+  const filtered = filter
+    ? names.filter(n => n.toLowerCase().includes(filter.toLowerCase()) ||
+                        RECIPES[n].name.toLowerCase().includes(filter.toLowerCase()))
+    : names;
+
+  filtered.forEach(name => {
+    const chip = document.createElement('span');
+    chip.className = 'cocktail-chip';
+    if (selectedCocktail === name) chip.classList.add('selected');
+    chip.textContent = RECIPES[name].name;
+    chip.addEventListener('click', () => selectCocktail(name));
+    els.cocktailSelector.appendChild(chip);
+  });
+}
+
+// ============ RENDER LIQUID BUTTONS ============
+
+function renderLiquidButtons() {
+  els.liquidButtons.innerHTML = '';
+  LIQUIDS.forEach(l => {
+    const btn = document.createElement('button');
+    btn.className = 'ingredient-btn';
+    if (selectedLiquid && selectedLiquid.id === l.id) btn.classList.add('active');
+    btn.innerHTML = `<span class="dot" style="background:${l.color}"></span>${l.emoji} ${l.name}`;
+    btn.addEventListener('click', () => selectLiquid(l));
+    els.liquidButtons.appendChild(btn);
+  });
+}
+
+// ============ RENDER GARNISH BUTTONS ============
+
+function renderGarnishButtons() {
+  els.garnishButtons.innerHTML = '';
+  GARNISHES.forEach(g => {
+    const btn = document.createElement('button');
+    btn.className = 'garnish-btn';
+    btn.textContent = `${g.emoji} ${g.name}`;
+    btn.addEventListener('click', () => addGarnish(g));
+    els.garnishButtons.appendChild(btn);
+  });
+}
+
+// ============ BIND EVENTS ============
+
+function bindEvents() {
+  els.searchInput.addEventListener('input', (e) => {
+    renderCocktailChips(e.target.value);
+  });
+
+  els.pourBtn.addEventListener('click', () => pour());
+  els.finishBtn.addEventListener('click', () => finishAndScore());
+  els.resetBtn.addEventListener('click', () => resetMix());
+}
+
+// ============ COCKTAIL SELECTION ============
+
+function selectCocktail(name) {
+  selectedCocktail = name;
+  selectedLiquid = null;
+  resetMix();
+  renderCocktailChips(els.searchInput.value);
+  renderLiquidButtons();
+  renderRecipe();
+  updatePourButton();
+  stopForceBar();
+}
+
+function renderRecipe() {
+  if (!selectedCocktail) {
+    els.recipeContent.innerHTML = '<div class="empty-hint">请先选择一款鸡尾酒</div>';
+    return;
+  }
+  const recipe = RECIPES[selectedCocktail];
+  let html = `<p style="font-size:0.85rem;color:#999;margin-bottom:10px">${recipe.description}</p><ul class="recipe-list">`;
+
+  recipe.liquids.forEach(l => {
+    const liq = LIQUIDS.find(x => x.id === l.id);
+    html += `<li>
+      <span style="display:flex;align-items:center;gap:6px">
+        <span class="recipe-ingredient-dot" style="background:${liq ? liq.color : '#888'}"></span>
+        ${liq ? liq.name : l.id}
+      </span>
+      <span style="color:#e2b04a;font-weight:600">${l.amount} ml</span>
+    </li>`;
+  });
+
+  if (recipe.garnishes.length > 0) {
+    html += '<li style="margin-top:4px;border-top:1px dashed rgba(255,255,255,0.1);padding-top:8px">';
+    html += '<span style="color:#a0d2a0;font-size:0.85rem">🎀 装饰：</span>';
+    html += recipe.garnishes.map(gid => {
+      const g = GARNISHES.find(x => x.id === gid);
+      return `<span class="recipe-garnish">${g ? g.emoji + ' ' + g.name : gid}</span>`;
+    }).join(' 、 ');
+    html += '</li>';
+  }
+
+  html += '</ul>';
+  els.recipeContent.innerHTML = html;
+}
+
+// ============ LIQUID SELECTION ============
+
+function selectLiquid(liquid) {
+  if (!selectedCocktail) return;
+  selectedLiquid = liquid;
+  renderLiquidButtons();
+  updatePourButton();
+  els.selectedLiquidLabel.innerHTML = `已选择：<strong>${liquid.emoji} ${liquid.name}</strong>`;
+  startForceBar();
+}
+
+// ============ FORCE BAR ============
+
+function startForceBar() {
+  forceBarActive = true;
+  if (forceAnimId) cancelAnimationFrame(forceAnimId);
+
+  function animate(timestamp) {
+    if (!forceBarActive) return;
+    // Smooth sine oscillation: full cycle ~1.6 seconds
+    const phase = (timestamp % 1600) / 1600;
+    const normalized = (Math.sin(phase * Math.PI * 2) + 1) / 2; // 0..1
+    forceValue = Math.round(normalized * 95 + 5); // 5..100
+    updateForceBarDisplay();
+    forceAnimId = requestAnimationFrame(animate);
+  }
+  forceAnimId = requestAnimationFrame(animate);
+}
+
+function stopForceBar() {
+  forceBarActive = false;
+  if (forceAnimId) {
+    cancelAnimationFrame(forceAnimId);
+    forceAnimId = null;
+  }
+}
+
+function updateForceBarDisplay() {
+  const pct = ((forceValue - 5) / 95) * 100;
+  els.forceFill.style.width = pct + '%';
+  els.forceMarker.style.left = pct + '%';
+  els.forceValueDisplay.innerHTML = `${forceValue} <span>ml</span>`;
+}
+
+// ============ POUR ============
+
+function pour() {
+  if (!selectedCocktail || !selectedLiquid || isPouring) return;
+  if (forceValue < 1) return;
+
+  isPouring = true;
+  updatePourButton();
+
+  const liquid = selectedLiquid;
+  const ml = forceValue;
+
+  // Show pour stream
+  showPourStream(liquid.color);
+
+  // After animation, add liquid to mix
+  setTimeout(() => {
+    addLiquidToMix(liquid, ml);
+    updateGlass();
+    updateMixList();
+    updateFinishButton();
+    isPouring = false;
+    updatePourButton();
+  }, 400);
+}
+
+function showPourStream(color) {
+  els.pourStreamContainer.innerHTML = '';
+  const stream = document.createElement('div');
+  stream.className = 'pour-stream';
+  stream.style.background = color;
+  stream.style.boxShadow = `0 0 8px ${color}`;
+  els.pourStreamContainer.appendChild(stream);
+
+  // Splash particles
+  setTimeout(() => {
+    for (let i = 0; i < 5; i++) {
+      const splash = document.createElement('div');
+      splash.className = 'splash';
+      splash.style.background = color;
+      splash.style.left = (40 + Math.random() * 20) + 'px';
+      splash.style.top = '148px';
+      splash.style.setProperty('--sx', (Math.random() - 0.5) * 40 + 'px');
+      splash.style.setProperty('--sy', -(Math.random() * 20 + 10) + 'px');
+      els.glassArea.appendChild(splash);
+      setTimeout(() => splash.remove(), 500);
+    }
+  }, 300);
+
+  // Clean up stream
+  setTimeout(() => {
+    els.pourStreamContainer.innerHTML = '';
+  }, 700);
+}
+
+function addLiquidToMix(liquid, ml) {
+  const existing = playerMix.liquids.find(l => l.id === liquid.id);
+  if (existing) {
+    existing.amount += ml;
+  } else {
+    playerMix.liquids.push({
+      id: liquid.id,
+      name: liquid.name,
+      amount: ml,
+      color: liquid.color,
+      emoji: liquid.emoji,
+      order: pourOrderCounter++
+    });
+  }
+}
+
+// ============ GARNISH ============
+
+function addGarnish(garnish) {
+  if (!selectedCocktail) return;
+  if (playerMix.garnishes.includes(garnish.id)) return; // already added
+
+  playerMix.garnishes.push(garnish.id);
+
+  // Brief visual feedback
+  const btns = els.garnishButtons.querySelectorAll('.garnish-btn');
+  btns.forEach(b => {
+    if (b.textContent.includes(garnish.name)) {
+      b.style.transform = 'scale(1.1)';
+      b.style.borderColor = '#2cb67d';
+      setTimeout(() => {
+        b.style.transform = '';
+        b.style.borderColor = '';
+      }, 300);
+    }
+  });
+
+  updateGlassGarnishes();
+  updateMixList();
+  updateFinishButton();
+}
+
+// ============ UPDATE GLASS ============
+
+function updateGlass() {
+  const totalMl = playerMix.liquids.reduce((sum, l) => sum + l.amount, 0);
+  const maxMl = 300;
+  const maxHeight = 170; // px, max liquid height in glass
+  const fillPct = Math.min(totalMl / maxMl, 1);
+  const totalHeight = fillPct * maxHeight;
+
+  const container = els.liquidContainer;
+  // Keep surface element
+  container.innerHTML = '';
+
+  if (playerMix.liquids.length === 0) {
+    els.liquidSurface.style.display = 'none';
+    container.appendChild(els.liquidSurface);
+    return;
+  }
+
+  // Sort by order (first poured at bottom)
+  const sorted = [...playerMix.liquids].sort((a, b) => b.order - a.order);
+
+  let cumulativeBottom = 0;
+  sorted.forEach((l, i) => {
+    const layerHeight = (l.amount / totalMl) * totalHeight;
+    const layer = document.createElement('div');
+    layer.className = 'liquid-layer';
+    layer.style.height = layerHeight + 'px';
+    layer.style.bottom = cumulativeBottom + 'px';
+    layer.style.background = l.color;
+    layer.style.opacity = '0.82';
+    container.appendChild(layer);
+    cumulativeBottom += layerHeight;
+  });
+
+  // Update surface line
+  els.liquidSurface.style.display = 'block';
+  els.liquidSurface.style.bottom = cumulativeBottom + 'px';
+  container.appendChild(els.liquidSurface);
+}
+
+function updateGlassGarnishes() {
+  els.glassGarnishes.innerHTML = '';
+  playerMix.garnishes.forEach(gid => {
+    const g = GARNISHES.find(x => x.id === gid);
+    if (g) {
+      const span = document.createElement('span');
+      span.textContent = g.emoji;
+      span.style.animation = 'slideUp 0.4s ease-out';
+      els.glassGarnishes.appendChild(span);
+    }
+  });
+}
+
+// ============ UPDATE MIX LIST ============
+
+function updateMixList() {
+  els.mixList.innerHTML = '';
+
+  if (playerMix.liquids.length === 0 && playerMix.garnishes.length === 0) {
+    els.mixList.innerHTML = '<li class="empty-hint" style="display:block">还没有加入任何材料</li>';
+    return;
+  }
+
+  // Liquids
+  playerMix.liquids.forEach(l => {
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <span class="dot" style="background:${l.color}"></span>
+      ${l.emoji} ${l.name} <strong style="color:#e2b04a">${l.amount}ml</strong>
+      <span class="remove-btn" data-liquid="${l.id}" title="移除此材料">✕</span>
+    `;
+    li.querySelector('.remove-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      removeLiquid(l.id);
+    });
+    els.mixList.appendChild(li);
+  });
+
+  // Garnishes
+  playerMix.garnishes.forEach(gid => {
+    const g = GARNISHES.find(x => x.id === gid);
+    if (g) {
+      const li = document.createElement('li');
+      li.className = 'mix-garnish-item';
+      li.innerHTML = `${g.emoji} ${g.name} <span class="remove-btn" data-garnish="${gid}" title="移除">✕</span>`;
+      li.querySelector('.remove-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeGarnish(gid);
+      });
+      els.mixList.appendChild(li);
+    }
+  });
+}
+
+function removeLiquid(liquidId) {
+  playerMix.liquids = playerMix.liquids.filter(l => l.id !== liquidId);
+  updateGlass();
+  updateMixList();
+  updateFinishButton();
+}
+
+function removeGarnish(garnishId) {
+  playerMix.garnishes = playerMix.garnishes.filter(g => g !== garnishId);
+  updateGlassGarnishes();
+  updateMixList();
+  updateFinishButton();
+}
+
+// ============ BUTTON STATE HELPERS ============
+
+function updatePourButton() {
+  const btn = els.pourBtn;
+  if (!selectedCocktail || !selectedLiquid || isPouring) {
+    btn.disabled = true;
+  } else {
+    btn.disabled = false;
+  }
+  if (selectedLiquid && !isPouring) {
+    btn.textContent = `倒入 ${selectedLiquid.name}`;
+  } else if (isPouring) {
+    btn.textContent = '倒入中...';
+  } else {
+    btn.textContent = '倒入';
+  }
+}
+
+function updateFinishButton() {
+  els.finishBtn.disabled = (playerMix.liquids.length === 0);
+}
+
+// ============ RESET ============
+
+function resetMix() {
+  playerMix = { liquids: [], garnishes: [] };
+  pourOrderCounter = 0;
+  selectedLiquid = null;
+  stopForceBar();
+  updateGlass();
+  updateGlassGarnishes();
+  updateMixList();
+  updateFinishButton();
+  updatePourButton();
+  renderLiquidButtons();
+  els.selectedLiquidLabel.innerHTML = '请先选择一种液体材料';
+  els.scoreSection.style.display = 'none';
+  els.forceValueDisplay.innerHTML = '-- <span>ml</span>';
+  els.forceFill.style.width = '0%';
+  els.forceMarker.style.left = '0%';
+}
+
+// ============ SCORING ============
+
+function finishAndScore() {
+  if (!selectedCocktail || playerMix.liquids.length === 0) return;
+
+  stopForceBar();
+  const recipe = RECIPES[selectedCocktail];
+  let score = 100;
+  const details = [];
+
+  // Check each recipe liquid
+  recipe.liquids.forEach(rl => {
+    const liq = LIQUIDS.find(x => x.id === rl.id);
+    const name = liq ? liq.name : rl.id;
+    const player = playerMix.liquids.find(l => l.id === rl.id);
+
+    if (!player) {
+      score -= 20;
+      details.push({ text: `缺少 ${name}（标准 ${rl.amount}ml）`, cls: 'bad' });
+    } else {
+      const diff = Math.abs(player.amount - rl.amount);
+      if (diff === 0) {
+        details.push({ text: `${name} ${rl.amount}ml ✓ 完美匹配`, cls: 'good' });
+      } else if (diff <= 5) {
+        score -= 3;
+        details.push({ text: `${name} 标准 ${rl.amount}ml，实际 ${player.amount}ml，偏差 ${diff}ml`, cls: 'warn' });
+      } else if (diff <= 15) {
+        score -= 8;
+        details.push({ text: `${name} 标准 ${rl.amount}ml，实际 ${player.amount}ml，偏差 ${diff}ml`, cls: 'warn' });
+      } else if (diff <= 30) {
+        score -= 15;
+        details.push({ text: `${name} 标准 ${rl.amount}ml，实际 ${player.amount}ml，偏差 ${diff}ml`, cls: 'bad' });
+      } else {
+        score -= 20;
+        details.push({ text: `${name} 标准 ${rl.amount}ml，实际 ${player.amount}ml，偏差较大`, cls: 'bad' });
+      }
+    }
+  });
+
+  // Check extra liquids
+  const recipeLiquidIds = recipe.liquids.map(l => l.id);
+  playerMix.liquids.forEach(pl => {
+    if (!recipeLiquidIds.includes(pl.id)) {
+      score -= 15;
+      details.push({ text: `多加了 ${pl.name} ${pl.amount}ml（不在配方中）`, cls: 'bad' });
+    }
+  });
+
+  // Check recipe garnishes
+  recipe.garnishes.forEach(gid => {
+    const g = GARNISHES.find(x => x.id === gid);
+    const gname = g ? g.name : gid;
+    if (playerMix.garnishes.includes(gid)) {
+      score += 3;
+      details.push({ text: `装饰 ${gname} ✓ 正确`, cls: 'good' });
+    } else {
+      score -= 5;
+      details.push({ text: `缺少装饰 ${gname}`, cls: 'warn' });
+    }
+  });
+
+  // Check extra garnishes
+  playerMix.garnishes.forEach(gid => {
+    if (!recipe.garnishes.includes(gid)) {
+      const g = GARNISHES.find(x => x.id === gid);
+      score -= 5;
+      details.push({ text: `多加了 ${g ? g.name : gid}（不在配方中）`, cls: 'bad' });
+    }
+  });
+
+  // Clamp and round
+  score = Math.max(0, Math.min(100, Math.round(score)));
+
+  // Determine grade
+  let gradeText, gradeCls;
+  if (score >= 95) { gradeText = '🏆 完美还原！大师级调酒师！'; gradeCls = 'perfect'; }
+  else if (score >= 85) { gradeText = '👏 非常出色！已经很接近原版了。'; gradeCls = 'great'; }
+  else if (score >= 70) { gradeText = '👍 还不错，比例上有一些小偏差。'; gradeCls = 'good'; }
+  else if (score >= 50) { gradeText = '🤔 还需练习，材料或比例偏差较大。'; gradeCls = 'ok'; }
+  else { gradeText = '😢 这杯酒需要大幅改进，建议重新对照配方。'; gradeCls = 'bad'; }
+
+  renderScore(score, gradeText, gradeCls, details);
+}
+
+function renderScore(score, gradeText, gradeCls, details) {
+  els.scoreSection.style.display = 'block';
+  els.scoreSection.innerHTML = `
+    <div class="score-header">
+      <div class="score-circle ${gradeCls}">${score}</div>
+      <div class="score-text">
+        <h2>${gradeText}</h2>
+        <p>${RECIPES[selectedCocktail].name} — 满分 100 分</p>
+      </div>
+    </div>
+    <ul class="score-details">
+      ${details.map(d => `<li><span class="${d.cls}">${d.cls === 'good' ? '✓' : d.cls === 'bad' ? '✗' : '△'}</span> ${d.text}</li>`).join('')}
+    </ul>
+    <button class="new-game-btn" onclick="resetMix(); document.getElementById('scoreSection').style.display='none';">🔄 重新调制</button>
+  `;
+  els.scoreSection.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ============ START ============
+init();
+</script>
+</body>
+</html>

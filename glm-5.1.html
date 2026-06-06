@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>调酒大师</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0c0c18;--panel:rgba(22,22,42,0.85);--accent:#d4a574;--accent2:#c17f59;
+  --text:#ede6dc;--muted:#7a7168;--border:rgba(212,165,116,0.25);
+  --success:#5cb85c;--warn:#e8a838;--danger:#d9534f;
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh;overflow-x:hidden}
+.header{text-align:center;padding:18px 0 8px;background:linear-gradient(180deg,rgba(212,165,116,0.08),transparent)}
+.header h1{font-size:28px;font-weight:700;letter-spacing:2px;color:var(--accent);text-shadow:0 0 20px rgba(212,165,116,0.3)}
+.header p{font-size:13px;color:var(--muted);margin-top:4px}
+.cocktail-select{max-width:960px;margin:0 auto;padding:12px 20px;text-align:center}
+.cocktail-select input{width:260px;padding:9px 14px;border-radius:20px;border:1px solid var(--border);background:rgba(255,255,255,0.06);color:var(--text);font-size:14px;outline:none;transition:border .2s}
+.cocktail-select input:focus{border-color:var(--accent)}
+.cocktail-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.cocktail-tags .tag{padding:6px 16px;border-radius:16px;border:1px solid var(--border);background:rgba(255,255,255,0.04);cursor:pointer;font-size:13px;transition:all .2s;user-select:none}
+.cocktail-tags .tag:hover{background:rgba(212,165,116,0.12);border-color:var(--accent)}
+.cocktail-tags .tag.active{background:rgba(212,165,116,0.22);border-color:var(--accent);color:var(--accent);font-weight:600}
+.game-area{display:flex;gap:16px;max-width:1060px;margin:8px auto;padding:0 16px;min-height:520px;align-items:flex-start}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;backdrop-filter:blur(6px)}
+.panel h2{font-size:14px;color:var(--accent);margin-bottom:10px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:8px}
+.recipe-panel{width:220px;flex-shrink:0}
+.recipe-panel .empty{color:var(--muted);font-size:13px;text-align:center;padding:30px 0}
+.recipe-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.04)}
+.recipe-item .name{color:var(--text)}
+.recipe-item .amount{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.recipe-item.garnish{color:#8cc084}
+.recipe-item.garnish .amount{color:#8cc084}
+.glass-panel{flex:1;display:flex;flex-direction:column;align-items:center;min-width:300px}
+#glass-canvas{border-radius:8px;margin-bottom:8px}
+.power-bar-wrap{width:260px;margin:8px 0}
+.power-bar-label{font-size:12px;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between}
+.power-bar{height:22px;background:rgba(255,255,255,0.06);border-radius:11px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.power-bar-fill{height:100%;border-radius:11px;background:linear-gradient(90deg,#3a7bd5,#d4a574,#d9534f);opacity:.3;transition:none}
+.power-indicator{position:absolute;top:0;width:6px;height:100%;background:#fff;border-radius:3px;box-shadow:0 0 8px rgba(255,255,255,0.6);transition:none;pointer-events:none}
+.pour-info{text-align:center;font-size:12px;color:var(--muted);margin-top:4px;min-height:18px}
+.btn{padding:10px 24px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:1px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a1a1a}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 16px rgba(212,165,116,0.35)}
+.btn-success{background:linear-gradient(135deg,#5cb85c,#3d8b3d);color:#fff}
+.btn-success:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 16px rgba(92,184,92,0.35)}
+.btn-pour{width:160px;margin-top:6px;padding:12px 0;font-size:15px}
+.btn-finish{width:100%;margin-top:12px}
+.ingredient-panel{width:240px;flex-shrink:0}
+.ingredient-panel h3{font-size:12px;color:var(--muted);margin:10px 0 6px;letter-spacing:1px}
+.ingredient-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ing-btn{padding:7px 4px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,0.04);color:var(--text);font-size:12px;cursor:pointer;transition:all .15s;text-align:center;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ing-btn:hover{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2)}
+.ing-btn.selected{border-color:var(--accent);background:rgba(212,165,116,0.15);color:var(--accent);font-weight:600}
+.ing-btn .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:middle}
+.garnish-grid{display:flex;flex-wrap:wrap;gap:6px}
+.garnish-btn{padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(140,192,132,0.06);color:#b8d8b0;font-size:12px;cursor:pointer;transition:all .15s;user-select:none}
+.garnish-btn:hover{background:rgba(140,192,132,0.15)}
+.garnish-btn.added{border-color:#5cb85c;background:rgba(92,184,92,0.15);color:#7dd87d}
+.mix-list{max-width:960px;margin:0 auto 20px;padding:0 16px}
+.mix-list .panel{padding:12px 16px}
+.mix-items{display:flex;flex-wrap:wrap;gap:8px}
+.mix-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:12px;font-size:12px;border:1px solid var(--border);background:rgba(255,255,255,0.04)}
+.mix-chip .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.mix-chip .amt{color:var(--accent);font-weight:600}
+.mix-chip.garnish-chip{border-color:rgba(92,184,92,0.3);background:rgba(92,184,92,0.08);color:#a0d8a0}
+.mix-empty{color:var(--muted);font-size:13px;font-style:italic}
+.result-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;justify-content:center;align-items:center;backdrop-filter:blur(4px)}
+.result-overlay.show{display:flex}
+.result-box{background:linear-gradient(160deg,#1a1a30,#14142a);border:1px solid var(--border);border-radius:18px;padding:30px 36px;max-width:480px;width:90%;max-height:85vh;overflow-y:auto;animation:popIn .3s ease}
+@keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.result-box h2{text-align:center;color:var(--accent);margin-bottom:16px;font-size:20px}
+.score-circle{text-align:center;margin:16px 0}
+.score-num{font-size:64px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.score-label{font-size:14px;color:var(--muted);margin-top:4px}
+.diff-list{margin:16px 0;font-size:13px}
+.diff-item{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.diff-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.diff-text{flex:1}
+.diff-text .highlight{color:var(--accent);font-weight:600}
+.result-box .btn{display:block;margin:20px auto 0}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:10px;font-size:13px;font-weight:600;z-index:200;animation:toastIn .3s ease,toastOut .3s ease 1.5s forwards;pointer-events:none}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+.toast-warn{background:rgba(232,168,56,0.9);color:#1a1a1a}
+.toast-success{background:rgba(92,184,92,0.9);color:#fff}
+@media(max-width:780px){
+  .game-area{flex-direction:column;align-items:stretch}
+  .recipe-panel,.ingredient-panel{width:100%}
+  .glass-panel{order:-1}
+  .ingredient-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🍸 调酒大师</h1>
+  <p>选择鸡尾酒，控制力度，调出完美配方</p>
+</div>
+<div class="cocktail-select">
+  <input type="text" id="searchInput" placeholder="搜索鸡尾酒...">
+  <div class="cocktail-tags" id="cocktailTags"></div>
+</div>
+<div class="game-area">
+  <div class="panel recipe-panel">
+    <h2>📋 标准配方</h2>
+    <div id="recipeContent"><p class="empty">请选择一款鸡尾酒</p></div>
+  </div>
+  <div class="glass-panel">
+    <canvas id="glassCanvas" width="300" height="460"></canvas>
+    <div class="power-bar-wrap">
+      <div class="power-bar-label"><span>轻</span><span>力度</span><span>重</span></div>
+      <div class="power-bar" id="powerBar">
+        <div class="power-bar-fill" id="powerFill"></div>
+        <div class="power-indicator" id="powerIndicator"></div>
+      </div>
+    </div>
+    <div class="pour-info" id="pourInfo">&nbsp;</div>
+    <button class="btn btn-primary btn-pour" id="pourBtn" disabled>🫗 倒入</button>
+  </div>
+  <div class="panel ingredient-panel">
+    <h2>🧪 材料</h2>
+    <h3>液体</h3>
+    <div class="ingredient-grid" id="liquidGrid"></div>
+    <h3>装饰</h3>
+    <div class="garnish-grid" id="garnishGrid"></div>
+    <button class="btn btn-success btn-finish" id="finishBtn" disabled>✅ 完成调酒</button>
+    <button class="btn btn-finish" id="clearBtn" disabled style="margin-top:6px;background:rgba(255,255,255,0.06);color:var(--muted);border:1px solid var(--border)">🔄 清空重调</button>
+  </div>
+</div>
+<div class="mix-list">
+  <div class="panel">
+    <h2>🥂 已加入材料</h2>
+    <div class="mix-items" id="mixItems"><span class="mix-empty">尚未添加任何材料</span></div>
+  </div>
+</div>
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-box" id="resultBox"></div>
+</div>
+
+<script>
+// ============ DATA ============
+const COCKTAILS = {
+  mojito: {
+    name: 'Mojito', nameCn: '莫吉托',
+    liquids: [
+      { id: 'rum', amount: 50 },
+      { id: 'lime_juice', amount: 20 },
+      { id: 'syrup', amount: 15 },
+      { id: 'soda', amount: 60 }
+    ],
+    garnishes: ['mint']
+  },
+  margarita: {
+    name: 'Margarita', nameCn: '玛格丽特',
+    liquids: [
+      { id: 'tequila', amount: 45 },
+      { id: 'triple_sec', amount: 20 },
+      { id: 'lime_juice', amount: 15 }
+    ],
+    garnishes: ['lime']
+  },
+  old_fashioned: {
+    name: 'Old Fashioned', nameCn: '古典鸡尾酒',
+    liquids: [
+      { id: 'whiskey', amount: 60 },
+      { id: 'syrup', amount: 10 },
+      { id: 'bitters', amount: 5 }
+    ],
+    garnishes: ['orange_peel', 'cinnamon']
+  },
+  gin_tonic: {
+    name: 'Gin Tonic', nameCn: '金汤力',
+    liquids: [
+      { id: 'gin', amount: 45 },
+      { id: 'soda', amount: 120 }
+    ],
+    garnishes: ['lemon']
+  },
+  whiskey_sour: {
+    name: 'Whiskey Sour', nameCn: '威士忌酸',
+    liquids: [
+      { id: 'whiskey', amount: 45 },
+      { id: 'lemon_juice', amount: 25 },
+      { id: 'syrup', amount: 15 }
+    ],
+    garnishes: ['orange_peel']
+  },
+  cosmopolitan: {
+    name: 'Cosmopolitan', nameCn: '大都会',
+    liquids: [
+      { id: 'vodka', amount: 40 },
+      { id: 'triple_sec', amount: 15 },
+      { id: 'cranberry', amount: 30 },
+      { id: 'lime_juice', amount: 10 }
+    ],
+    garnishes: ['lemon']
+  },
+  daiquiri: {
+    name: 'Daiquiri', nameCn: '代基里',
+    liquids: [
+      { id: 'rum', amount: 50 },
+      { id: 'lime_juice', amount: 25 },
+      { id: 'syrup', amount: 15 }
+    ],
+    garnishes: []
+  },
+  cuba_libre: {
+    name: 'Cuba Libre', nameCn: '自由古巴',
+    liquids: [
+      { id: 'rum', amount: 50 },
+      { id: 'cola', amount: 80 },
+      { id: 'lime_juice', amount: 10 }
+    ],
+    garnishes: ['lime']
+  }
+};
+
+const LIQUIDS = {
+  vodka:      { name: '伏特加',   color: 'rgba(190,210,235,0.55)',  dark: '#8aa4c0' },
+  rum:        { name: '朗姆酒',   color: 'rgba(190,130,55,0.75)',   dark: '#a06820' },
+  gin:        { name: '金酒',     color: 'rgba(170,210,170,0.45)',  dark: '#6a9a6a' },
+  whiskey:    { name: '威士忌',   color: 'rgba(170,100,35,0.82)',   dark: '#8a5418' },
+  tequila:    { name: '龙舌兰',   color: 'rgba(220,195,110,0.65)',  dark: '#a08830' },
+  triple_sec: { name: '橙皮酒',   color: 'rgba(240,165,50,0.65)',   dark: '#b07020' },
+  syrup:      { name: '糖浆',     color: 'rgba(240,215,110,0.55)',  dark: '#a09030' },
+  soda:       { name: '苏打水',   color: 'rgba(180,215,240,0.28)',  dark: '#6a90a8' },
+  lemon_juice:{ name: '柠檬汁',   color: 'rgba(245,235,150,0.55)',  dark: '#9a9030' },
+  lime_juice: { name: '青柠汁',   color: 'rgba(140,210,100,0.55)',  dark: '#5a8a30' },
+  cola:       { name: '可乐',     color: 'rgba(60,30,15,0.88)',     dark: '#301808' },
+  bitters:    { name: '苦精',     color: 'rgba(150,40,25,0.78)',    dark: '#6a1a10' },
+  cranberry:  { name: '蔓越莓汁', color: 'rgba(180,40,60,0.6)',     dark: '#7a1830' }
+};
+
+const GARNISHES = {
+  lemon:      { name: '柠檬片', emoji: '🍋' },
+  lime:       { name: '小青柠', emoji: '🟢' },
+  mint:       { name: '薄荷叶', emoji: '🌿' },
+  orange_peel:{ name: '橙皮',   emoji: '🍊' },
+  cinnamon:   { name: '肉桂',   emoji: '🪵' }
+};
+
+// ============ STATE ============
+let state = {
+  cocktail: null,
+  selectedLiquid: null,
+  mix: { liquids: {}, garnishes: new Set() },
+  pouring: false,
+  gameOver: false
+};
+
+let powerPos = 0;
+let powerTime = 0;
+let powerRunning = false;
+let animFrameId = null;
+
+// Pour animation state
+let pourAnim = null; // { ingredient, targetMl, startLevel, endLevel, startTime, duration, streamColor }
+
+// ============ DOM ============
+const $search    = document.getElementById('searchInput');
+const $tags      = document.getElementById('cocktailTags');
+const $recipe    = document.getElementById('recipeContent');
+const $canvas    = document.getElementById('glassCanvas');
+const ctx        = $canvas.getContext('2d');
+const $powerBar  = document.getElementById('powerBar');
+const $powerFill = document.getElementById('powerFill');
+const $powerInd  = document.getElementById('powerIndicator');
+const $pourInfo  = document.getElementById('pourInfo');
+const $pourBtn   = document.getElementById('pourBtn');
+const $liquidGrid= document.getElementById('liquidGrid');
+const $garnishGrid=document.getElementById('garnishGrid');
+const $mixItems  = document.getElementById('mixItems');
+const $finishBtn = document.getElementById('finishBtn');
+const $clearBtn = document.getElementById('clearBtn');
+const $overlay   = document.getElementById('resultOverlay');
+const $resultBox = document.getElementById('resultBox');
+
+// ============ GLASS GEOMETRY ============
+const GLASS = {
+  topY: 45, botY: 410,
+  topLeftX: 48, topRightX: 252,
+  botLeftX: 68, botRightX: 232,
+  capacity: 280,
+  rimHeight: 10
+};
+
+function glassXAtY(y) {
+  const t = (y - GLASS.topY) / (GLASS.botY - GLASS.topY);
+  const leftX  = GLASS.topLeftX  + t * (GLASS.botLeftX  - GLASS.topLeftX);
+  const rightX = GLASS.topRightX + t * (GLASS.botRightX - GLASS.topRightX);
+  return { leftX, rightX };
+}
+
+// ============ INIT ============
+function init() {
+  renderCocktailTags();
+  renderIngredientButtons();
+  drawGlass();
+  startPowerBarLoop();
+
+  $search.addEventListener('input', () => renderCocktailTags($search.value.trim().toLowerCase()));
+  $pourBtn.addEventListener('click', handlePour);
+  $finishBtn.addEventListener('click', handleFinish);
+  $clearBtn.addEventListener('click', clearMix);
+  $overlay.addEventListener('click', e => { if (e.target === $overlay) closeResult(); });
+}
+
+// ============ COCKTAIL SELECTION ============
+function renderCocktailTags(filter = '') {
+  $tags.innerHTML = '';
+  Object.entries(COCKTAILS).forEach(([key, c]) => {
+    const match = !filter || c.name.toLowerCase().includes(filter) || c.nameCn.includes(filter);
+    if (!match) return;
+    const tag = document.createElement('div');
+    tag.className = 'tag' + (state.cocktail === key ? ' active' : '');
+    tag.textContent = c.nameCn;
+    tag.addEventListener('click', () => selectCocktail(key));
+    $tags.appendChild(tag);
+  });
+}
+
+function selectCocktail(key) {
+  state.cocktail = key;
+  state.selectedLiquid = null;
+  state.mix = { liquids: {}, garnishes: new Set() };
+  state.gameOver = false;
+  renderCocktailTags($search.value.trim().toLowerCase());
+  renderRecipe();
+  updateIngredientSelection();
+  updateMixDisplay();
+  updateButtons();
+  drawGlass();
+  closeResult();
+}
+
+// ============ RECIPE DISPLAY ============
+function renderRecipe() {
+  if (!state.cocktail) {
+    $recipe.innerHTML = '<p class="empty">请选择一款鸡尾酒</p>';
+    return;
+  }
+  const c = COCKTAILS[state.cocktail];
+  let html = `<div style="font-size:16px;font-weight:700;margin-bottom:10px;color:var(--accent)">${c.nameCn}</div>`;
+  c.liquids.forEach(l => {
+    html += `<div class="recipe-item"><span class="name">${LIQUIDS[l.id].name}</span><span class="amount">${l.amount}ml</span></div>`;
+  });
+  if (c.garnishes.length) {
+    c.garnishes.forEach(g => {
+      html += `<div class="recipe-item garnish"><span class="name">${GARNISHES[g].emoji} ${GARNISHES[g].name}</span><span class="amount">✓</span></div>`;
+    });
+  }
+  $recipe.innerHTML = html;
+}
+
+// ============ INGREDIENT BUTTONS ============
+function renderIngredientButtons() {
+  $liquidGrid.innerHTML = '';
+  Object.entries(LIQUIDS).forEach(([id, l]) => {
+    const btn = document.createElement('div');
+    btn.className = 'ing-btn';
+    btn.dataset.id = id;
+    btn.innerHTML = `<span class="dot" style="background:${l.dark}"></span>${l.name}`;
+    btn.addEventListener('click', () => selectLiquid(id));
+    $liquidGrid.appendChild(btn);
+  });
+
+  $garnishGrid.innerHTML = '';
+  Object.entries(GARNISHES).forEach(([id, g]) => {
+    const btn = document.createElement('div');
+    btn.className = 'garnish-btn';
+    btn.dataset.id = id;
+    btn.textContent = g.emoji + ' ' + g.name;
+    btn.addEventListener('click', () => toggleGarnish(id));
+    $garnishGrid.appendChild(btn);
+  });
+}
+
+function selectLiquid(id) {
+  if (state.pouring || state.gameOver || !state.cocktail) return;
+  state.selectedLiquid = (state.selectedLiquid === id) ? null : id;
+  updateIngredientSelection();
+  updateButtons();
+}
+
+function updateIngredientSelection() {
+  $liquidGrid.querySelectorAll('.ing-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.id === state.selectedLiquid);
+  });
+  $garnishGrid.querySelectorAll('.garnish-btn').forEach(btn => {
+    btn.classList.toggle('added', state.mix.garnishes.has(btn.dataset.id));
+  });
+}
+
+function toggleGarnish(id) {
+  if (state.pouring || state.gameOver || !state.cocktail) return;
+  if (state.mix.garnishes.has(id)) {
+    state.mix.garnishes.delete(id);
+  } else {
+    state.mix.garnishes.add(id);
+  }
+  updateIngredientSelection();
+  updateMixDisplay();
+  updateButtons();
+  drawGlass();
+}
+
+// ============ BUTTONS ============
+function updateButtons() {
+  $pourBtn.disabled = !state.selectedLiquid || state.pouring || state.gameOver;
+  const hasContent = Object.keys(state.mix.liquids).length > 0 || state.mix.garnishes.size > 0;
+  $finishBtn.disabled = !hasContent || state.pouring || state.gameOver;
+  $clearBtn.disabled = !hasContent || state.pouring || state.gameOver;
+}
+
+// ============ POWER BAR ============
+function startPowerBarLoop() {
+  powerRunning = true;
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (state.selectedLiquid && !state.pouring && !state.gameOver) {
+      powerTime += dt;
+      powerPos = (Math.sin(powerTime * 2.8) + 1) / 2;
+    }
+    updatePowerBarUI();
+    drawGlass();
+    animFrameId = requestAnimationFrame(loop);
+  }
+  animFrameId = requestAnimationFrame(loop);
+}
+
+function updatePowerBarUI() {
+  const pct = powerPos * 100;
+  $powerInd.style.left = `calc(${pct}% - 3px)`;
+  $powerFill.style.width = pct + '%';
+  if (state.selectedLiquid && !state.pouring) {
+    const ml = getPourAmount();
+    $pourInfo.textContent = `预计倒入: ${ml}ml`;
+  } else if (state.pouring) {
+    $pourInfo.textContent = '正在倒入...';
+  } else {
+    $pourInfo.textContent = ' ';
+  }
+}
+
+function getPourAmount() {
+  return Math.round(5 + powerPos * 45);
+}
+
+// ============ POUR ============
+function handlePour() {
+  if (!state.selectedLiquid || state.pouring || state.gameOver) return;
+  const ml = getPourAmount();
+  const liquidId = state.selectedLiquid;
+  const prevTotal = totalMl();
+  const newTotal = prevTotal + ml;
+
+  if (prevTotal >= GLASS.capacity) {
+    showToast('杯子已满！', 'warn');
+    return;
+  }
+
+  state.pouring = true;
+  updateButtons();
+
+  const targetTotal = Math.min(newTotal, GLASS.capacity);
+  const actualMl = targetTotal - prevTotal;
+
+  pourAnim = {
+    liquidId,
+    addMl: actualMl,
+    startLevel: prevTotal,
+    endLevel: targetTotal,
+    startTime: performance.now(),
+    duration: 800 + actualMl * 8,
+    streamColor: LIQUIDS[liquidId].dark,
+    done: false
+  };
+}
+
+function updatePourAnim(now) {
+  if (!pourAnim || pourAnim.done) return;
+  const elapsed = now - pourAnim.startTime;
+  let t = Math.min(1, elapsed / pourAnim.duration);
+  t = easeOutCubic(t);
+
+  const currentLevel = pourAnim.startLevel + (pourAnim.endLevel - pourAnim.startLevel) * t;
+  setCurrentLevel(currentLevel);
+
+  if (t >= 1 && !pourAnim.done) {
+    pourAnim.done = true;
+    finishPour();
+  }
+}
+
+function setCurrentLevel(ml) {
+  // Temporarily set the level for rendering
+  window._tempLevel = ml;
+}
+
+function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+function finishPour() {
+  const { liquidId, addMl } = pourAnim;
+  state.mix.liquids[liquidId] = (state.mix.liquids[liquidId] || 0) + addMl;
+  state.pouring = false;
+  pourAnim = null;
+  window._tempLevel = null;
+  updateMixDisplay();
+  updateButtons();
+  drawGlass();
+}
+
+// ============ MIX DISPLAY ============
+function updateMixDisplay() {
+  const entries = Object.entries(state.mix.liquids);
+  if (entries.length === 0 && state.mix.garnishes.size === 0) {
+    $mixItems.innerHTML = '<span class="mix-empty">尚未添加任何材料</span>';
+    return;
+  }
+  let html = '';
+  entries.forEach(([id, amt]) => {
+    const l = LIQUIDS[id];
+    html += `<span class="mix-chip"><span class="dot" style="background:${l.dark}"></span>${l.name} <span class="amt">${amt}ml</span></span>`;
+  });
+  state.mix.garnishes.forEach(id => {
+    const g = GARNISHES[id];
+    html += `<span class="mix-chip garnish-chip">${g.emoji} ${g.name}</span>`;
+  });
+  $mixItems.innerHTML = html;
+}
+
+function totalMl() {
+  return Object.values(state.mix.liquids).reduce((s, v) => s + v, 0);
+}
+
+// ============ GLASS RENDERING ============
+function drawGlass() {
+  const W = $canvas.width, H = $canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Background gradient
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0e0e1c');
+  bg.addColorStop(1, '#0a0a14');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Counter surface
+  ctx.fillStyle = 'rgba(60,50,40,0.25)';
+  ctx.fillRect(0, GLASS.botY + 20, W, H - GLASS.botY - 20);
+  ctx.strokeStyle = 'rgba(212,165,116,0.15)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, GLASS.botY + 20);
+  ctx.lineTo(W, GLASS.botY + 20);
+  ctx.stroke();
+
+  // Update pour animation level
+  if (pourAnim && !pourAnim.done) {
+    updatePourAnim(performance.now());
+  }
+
+  // Draw bottle during pour
+  if (pourAnim && !pourAnim.done) {
+    drawBottle();
+  }
+
+  // Draw liquid layers
+  drawLiquids();
+
+  // Draw pour stream
+  if (pourAnim && !pourAnim.done) {
+    drawPourStream();
+  }
+
+  // Draw glass outline
+  drawGlassOutline();
+
+  // Draw garnishes
+  drawGarnishes();
+
+  // Draw total ml
+  drawTotalMl();
+}
+
+function drawLiquids() {
+  const levelMl = window._tempLevel != null ? window._tempLevel : totalMl();
+  if (levelMl <= 0) return;
+
+  const liquidH = GLASS.botY - GLASS.topY - 4;
+  const totalLevelH = Math.min(levelMl / GLASS.capacity, 1) * liquidH;
+  const liquidTop = GLASS.botY - totalLevelH;
+
+  ctx.save();
+  clipGlassInterior();
+
+  // Build ordered list: existing mix liquids + current pour
+  let layers = [];
+  let runningMl = 0;
+
+  Object.entries(state.mix.liquids).forEach(([id, amt]) => {
+    layers.push({ id, amount: amt, isPouring: false });
+    runningMl += amt;
+  });
+
+  if (pourAnim && !pourAnim.done && window._tempLevel != null) {
+    const addedSoFar = window._tempLevel - runningMl;
+    if (addedSoFar > 0) {
+      layers.push({ id: pourAnim.liquidId, amount: addedSoFar, isPouring: true });
+    }
+  }
+
+  const carbonated = new Set(['soda', 'cola']);
+  let y = GLASS.botY;
+  layers.forEach((layer, idx) => {
+    const h = (layer.amount / GLASS.capacity) * liquidH;
+    const liq = LIQUIDS[layer.id];
+
+    // Create gradient for this layer
+    const grad = ctx.createLinearGradient(0, y - h, 0, y);
+    const baseColor = liq.color;
+    grad.addColorStop(0, baseColor);
+    grad.addColorStop(0.6, baseColor);
+    grad.addColorStop(1, adjustAlpha(baseColor, -0.1));
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, y - h, 300, h + 1);
+
+    // Subtle top edge highlight for each layer
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillRect(0, y - h, 300, 1.5);
+
+    // Bubble effects for carbonated ingredients
+    if (carbonated.has(layer.id)) {
+      const bubbleTime = performance.now() * 0.001;
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      for (let b = 0; b < 8; b++) {
+        const bx = 80 + ((b * 37 + idx * 13) % 140);
+        const by = y - h + ((b * 23 + idx * 7) % Math.max(1, Math.floor(h)));
+        const offset = Math.sin(bubbleTime * 2 + b * 1.3) * 3;
+        const br = 1 + (b % 3);
+        ctx.beginPath();
+        ctx.arc(bx + offset, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    y -= h;
+  });
+
+  // Surface meniscus effect
+  if (layers.length > 0) {
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.beginPath();
+    ctx.ellipse(150, liquidTop, 75, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Surface shimmer
+    const shimmerTime = performance.now() * 0.002;
+    ctx.fillStyle = 'rgba(255,255,255,0.03)';
+    for (let s = 0; s < 3; s++) {
+      const sx = 90 + s * 40 + Math.sin(shimmerTime + s) * 5;
+      ctx.beginPath();
+      ctx.ellipse(sx, liquidTop + 1, 12, 1.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawPourStream() {
+  if (!pourAnim) return;
+  const liquidH = GLASS.botY - GLASS.topY - 4;
+  const levelMl = window._tempLevel || totalMl();
+  const totalLevelH = Math.min(levelMl / GLASS.capacity, 1) * liquidH;
+  const surfaceY = GLASS.botY - totalLevelH;
+
+  const liq = LIQUIDS[pourAnim.liquidId];
+  const color = liq.dark;
+  const rgba = liq.color;
+  const elapsed = performance.now() - pourAnim.startTime;
+  const wobble = Math.sin(elapsed * 0.012) * 4;
+
+  ctx.save();
+
+  // Main stream - wider, more visible
+  ctx.globalAlpha = 0.9;
+  const grad = ctx.createLinearGradient(0, 0, 0, surfaceY);
+  grad.addColorStop(0, adjustAlpha(color, -0.1));
+  grad.addColorStop(0.5, color);
+  grad.addColorStop(1, rgba);
+
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(150 + wobble * 0.3, 0);
+  ctx.quadraticCurveTo(150 + wobble, surfaceY * 0.35, 150 + wobble * 0.2, surfaceY);
+  ctx.stroke();
+
+  // Thinner highlight stream
+  ctx.globalAlpha = 0.4;
+  ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(150 + wobble * 0.3 + 1, 0);
+  ctx.quadraticCurveTo(150 + wobble + 1, surfaceY * 0.35, 150 + wobble * 0.2 + 1, surfaceY);
+  ctx.stroke();
+
+  // Splash droplets
+  ctx.globalAlpha = 0.6;
+  for (let i = 0; i < 5; i++) {
+    const dx = (Math.random() - 0.5) * 30;
+    const dy = Math.random() * 12;
+    const r = 1 + Math.random() * 2.5;
+    ctx.fillStyle = rgba;
+    ctx.beginPath();
+    ctx.arc(150 + wobble * 0.2 + dx, surfaceY - dy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Ripple at surface
+  ctx.globalAlpha = 0.15;
+  ctx.strokeStyle = rgba;
+  ctx.lineWidth = 1.5;
+  const rippleR = 8 + Math.sin(elapsed * 0.01) * 3;
+  ctx.beginPath();
+  ctx.ellipse(150 + wobble * 0.2, surfaceY, rippleR, 3, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawGlassOutline() {
+  ctx.save();
+
+  // Glass body - full outline path
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(GLASS.topLeftX, GLASS.topY);
+  ctx.lineTo(GLASS.botLeftX, GLASS.botY);
+  ctx.quadraticCurveTo(150, GLASS.botY + 16, GLASS.botRightX, GLASS.botY);
+  ctx.lineTo(GLASS.topRightX, GLASS.topY);
+  ctx.stroke();
+
+  // Rim - thicker line
+  ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(GLASS.topLeftX - 4, GLASS.topY);
+  ctx.lineTo(GLASS.topRightX + 4, GLASS.topY);
+  ctx.stroke();
+
+  // Rim shine dots
+  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+  for (let x = GLASS.topLeftX + 10; x < GLASS.topRightX - 10; x += 18) {
+    ctx.beginPath();
+    ctx.arc(x, GLASS.topY, 1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Left side shine (vertical reflection)
+  const shineGrad = ctx.createLinearGradient(GLASS.topLeftX, 0, GLASS.topLeftX + 18, 0);
+  shineGrad.addColorStop(0, 'rgba(255,255,255,0.09)');
+  shineGrad.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = shineGrad;
+  ctx.beginPath();
+  ctx.moveTo(GLASS.topLeftX + 2, GLASS.topY + 5);
+  ctx.lineTo(GLASS.botLeftX + 2, GLASS.botY - 5);
+  ctx.lineTo(GLASS.botLeftX + 18, GLASS.botY - 5);
+  ctx.lineTo(GLASS.topLeftX + 18, GLASS.topY + 5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Right side subtle shine
+  const shineR = ctx.createLinearGradient(GLASS.topRightX, 0, GLASS.topRightX - 10, 0);
+  shineR.addColorStop(0, 'rgba(255,255,255,0.04)');
+  shineR.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = shineR;
+  ctx.beginPath();
+  ctx.moveTo(GLASS.topRightX - 2, GLASS.topY + 5);
+  ctx.lineTo(GLASS.botRightX - 2, GLASS.botY - 5);
+  ctx.lineTo(GLASS.botRightX - 10, GLASS.botY - 5);
+  ctx.lineTo(GLASS.topRightX - 10, GLASS.topY + 5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Base
+  ctx.fillStyle = 'rgba(255,255,255,0.04)';
+  ctx.beginPath();
+  ctx.ellipse(150, GLASS.botY + 18, 60, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawGarnishes() {
+  if (state.mix.garnishes.size === 0) return;
+  const garnishArr = [...state.mix.garnishes];
+  const startX = GLASS.topLeftX - 5;
+  garnishArr.forEach((id, i) => {
+    const g = GARNISHES[id];
+    ctx.font = '16px sans-serif';
+    ctx.fillText(g.emoji, startX - 18, GLASS.topY + 10 + i * 22);
+  });
+}
+
+function drawBottle() {
+  if (!pourAnim) return;
+  const liq = LIQUIDS[pourAnim.liquidId];
+  const elapsed = performance.now() - pourAnim.startTime;
+  const tiltAngle = Math.sin(elapsed * 0.005) * 0.04;
+
+  ctx.save();
+  ctx.translate(150, 10);
+  ctx.rotate(tiltAngle);
+
+  // Bottle body
+  const bw = 22, bh = 50, nw = 10, nh = 14;
+  ctx.fillStyle = 'rgba(60,60,80,0.7)';
+  ctx.fillRect(-bw/2, 0, bw, bh);
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(-bw/2, 0, bw, bh);
+
+  // Bottle neck
+  ctx.fillStyle = 'rgba(60,60,80,0.7)';
+  ctx.fillRect(-nw/2, -nh, nw, nh);
+  ctx.strokeRect(-nw/2, -nh, nw, nh);
+
+  // Liquid inside bottle
+  ctx.fillStyle = liq.color;
+  ctx.fillRect(-bw/2 + 2, bh * 0.35, bw - 4, bh * 0.6);
+
+  // Label on bottle
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = '8px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(liq.name, 0, bh * 0.7);
+  ctx.textAlign = 'start';
+
+  ctx.restore();
+}
+
+function drawTotalMl() {
+  const ml = window._tempLevel != null ? Math.round(window._tempLevel) : totalMl();
+  if (ml <= 0 && !state.cocktail) return;
+  ctx.save();
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${ml}ml / ${GLASS.capacity}ml`, 150, GLASS.botY + 36);
+  if (state.cocktail && ml > 0) {
+    const target = COCKTAILS[state.cocktail].liquids.reduce((s, l) => s + l.amount, 0);
+    const pct = Math.round(ml / target * 100);
+    ctx.fillText(`配方总量 ${target}ml · 已加 ${pct}%`, 150, GLASS.botY + 50);
+  }
+  ctx.textAlign = 'start';
+  ctx.restore();
+}
+
+function clipGlassInterior() {
+  ctx.beginPath();
+  ctx.moveTo(GLASS.topLeftX + 1, GLASS.topY + 2);
+  ctx.lineTo(GLASS.botLeftX + 1, GLASS.botY - 1);
+  ctx.quadraticCurveTo(150, GLASS.botY + 14, GLASS.botRightX - 1, GLASS.botY - 1);
+  ctx.lineTo(GLASS.topRightX - 1, GLASS.topY + 2);
+  ctx.closePath();
+  ctx.clip();
+}
+
+function adjustAlpha(color, delta) {
+  const m = color.match(/[\d.]+/g);
+  if (m && m.length >= 4) {
+    const a = Math.max(0, Math.min(1, parseFloat(m[3]) + delta));
+    return `rgba(${m[0]},${m[1]},${m[2]},${a.toFixed(2)})`;
+  }
+  // Handle hex colors
+  const hx = color.match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+  if (hx) {
+    const r = parseInt(hx[1],16), g = parseInt(hx[2],16), b = parseInt(hx[3],16);
+    const a = Math.max(0, Math.min(1, 1 + delta));
+    return `rgba(${r},${g},${b},${a.toFixed(2)})`;
+  }
+  return color;
+}
+
+// ============ SCORING ============
+function handleFinish() {
+  if (state.pouring || state.gameOver) return;
+  state.gameOver = true;
+  updateButtons();
+
+  const result = calculateScore();
+  showResult(result);
+}
+
+function calculateScore() {
+  const recipe = COCKTAILS[state.cocktail];
+  if (!recipe) return { score: 0, label: '未选择鸡尾酒', details: [] };
+
+  const details = [];
+  let maxScore = 0;
+  let earnedScore = 0;
+
+  // Score liquids
+  recipe.liquids.forEach(rl => {
+    const liq = LIQUIDS[rl.id];
+    const actual = state.mix.liquids[rl.id] || 0;
+    const weight = 10;
+    maxScore += weight;
+
+    if (actual === 0) {
+      details.push({ type: 'missing', name: liq.name, required: rl.amount, actual: 0 });
+    } else {
+      const deviation = Math.abs(actual - rl.amount) / rl.amount;
+      let pts;
+      if (deviation <= 0.10) pts = weight;
+      else if (deviation <= 0.20) pts = weight * 0.8;
+      else if (deviation <= 0.30) pts = weight * 0.6;
+      else if (deviation <= 0.50) pts = weight * 0.35;
+      else pts = weight * 0.1;
+
+      earnedScore += pts;
+
+      if (deviation <= 0.10) {
+        details.push({ type: 'perfect', name: liq.name, required: rl.amount, actual });
+      } else if (deviation <= 0.30) {
+        details.push({ type: 'close', name: liq.name, required: rl.amount, actual, diff: actual - rl.amount });
+      } else {
+        details.push({ type: 'off', name: liq.name, required: rl.amount, actual, diff: actual - rl.amount });
+      }
+    }
+  });
+
+  // Extra liquids penalty
+  Object.keys(state.mix.liquids).forEach(id => {
+    if (!recipe.liquids.find(r => r.id === id)) {
+      const penalty = 5;
+      maxScore += penalty;
+      details.push({ type: 'extra', name: LIQUIDS[id].name, actual: state.mix.liquids[id] });
+    }
+  });
+
+  // Score garnishes
+  recipe.garnishes.forEach(rg => {
+    const g = GARNISHES[rg];
+    const weight = 5;
+    maxScore += weight;
+    if (state.mix.garnishes.has(rg)) {
+      earnedScore += weight;
+      details.push({ type: 'garnish_ok', name: g.name });
+    } else {
+      details.push({ type: 'garnish_miss', name: g.name });
+    }
+  });
+
+  // Extra garnish penalty
+  state.mix.garnishes.forEach(id => {
+    if (!recipe.garnishes.includes(id)) {
+      const penalty = 3;
+      maxScore += penalty;
+      details.push({ type: 'garnish_extra', name: GARNISHES[id].name });
+    }
+  });
+
+  const raw = maxScore > 0 ? earnedScore / maxScore * 100 : 0;
+  const score = Math.max(0, Math.min(100, Math.round(raw)));
+
+  let label;
+  if (score >= 95) label = '🏆 完美还原！大师级调酒师！';
+  else if (score >= 80) label = '👏 非常接近！比例略有偏差';
+  else if (score >= 60) label = '👌 还不错，但需要更精确';
+  else if (score >= 40) label = '🤔 比例偏差较大，继续练习';
+  else label = '😅 材料错误较多，再试一次吧';
+
+  return { score, label, details };
+}
+
+// ============ RESULT DISPLAY ============
+function showResult(result) {
+  const c = COCKTAILS[state.cocktail];
+  let html = `<h2>${c.nameCn} - 调酒评分</h2>`;
+  html += `<div class="score-circle"><div class="score-num">${result.score}</div><div class="score-label">/ 100 分</div></div>`;
+  html += `<div style="text-align:center;margin-bottom:16px;font-size:15px">${result.label}</div>`;
+  html += '<div class="diff-list">';
+
+  result.details.forEach(d => {
+    let icon, text;
+    switch (d.type) {
+      case 'perfect':
+        icon = '✅';
+        text = `<span class="highlight">${d.name}</span> ${d.required}ml — 完美！`;
+        break;
+      case 'close':
+        const sign1 = d.diff > 0 ? '+' : '';
+        icon = '🔶';
+        text = `<span class="highlight">${d.name}</span> 标准 ${d.required}ml，实际 ${d.actual}ml（${sign1}${d.diff}ml）`;
+        break;
+      case 'off':
+        const sign2 = d.diff > 0 ? '+' : '';
+        icon = '❌';
+        text = `<span class="highlight">${d.name}</span> 标准 ${d.required}ml，实际 ${d.actual}ml（${sign2}${d.diff}ml，偏差较大）`;
+        break;
+      case 'missing':
+        icon = '❌';
+        text = `<span class="highlight">${d.name}</span> ${d.required}ml — 缺少`;
+        break;
+      case 'extra':
+        icon = '⚠️';
+        text = `多加了 <span class="highlight">${d.name}</span> ${d.actual}ml`;
+        break;
+      case 'garnish_ok':
+        icon = '✅';
+        text = `${d.name} — 正确`;
+        break;
+      case 'garnish_miss':
+        icon = '❌';
+        text = `${d.name} — 缺少`;
+        break;
+      case 'garnish_extra':
+        icon = '⚠️';
+        text = `多加了 ${d.name}`;
+        break;
+    }
+    html += `<div class="diff-item"><span class="diff-icon">${icon}</span><span class="diff-text">${text}</span></div>`;
+  });
+
+  html += '</div>';
+  html += '<button class="btn btn-primary" onclick="resetGame()">🔄 再来一杯</button>';
+  $resultBox.innerHTML = html;
+  $overlay.classList.add('show');
+}
+
+function closeResult() {
+  $overlay.classList.remove('show');
+}
+
+function resetGame() {
+  closeResult();
+  state.cocktail = null;
+  state.selectedLiquid = null;
+  state.mix = { liquids: {}, garnishes: new Set() };
+  state.gameOver = false;
+  renderCocktailTags();
+  renderRecipe();
+  updateIngredientSelection();
+  updateMixDisplay();
+  updateButtons();
+  drawGlass();
+}
+
+function clearMix() {
+  if (state.pouring) return;
+  state.selectedLiquid = null;
+  state.mix = { liquids: {}, garnishes: new Set() };
+  state.gameOver = false;
+  updateIngredientSelection();
+  updateMixDisplay();
+  updateButtons();
+  drawGlass();
+}
+
+// ============ TOAST ============
+function showToast(msg, type = 'warn') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2000);
+}
+
+// ============ START ============
+init();
+</script>
+</body>
+</html>
